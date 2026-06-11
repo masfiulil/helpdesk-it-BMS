@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT Support — Form Pengajuan Laporan</title>
+<style>
+  :root{
+    --ink:#0F2A24;
+    --paper:#F4F1EA;
+    --line:#D9D4C8;
+    --accent:#0F6E56;
+    --accent-light:#E1F5EE;
+    --danger:#C0392B;
+    --mono:'IBM Plex Mono','Courier New',monospace;
+    --sans:'Inter','Helvetica Neue',Arial,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:var(--sans);
+    background:var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px 16px;
+  }
+  .ticket{
+    width:100%;
+    max-width:560px;
+    background:#fff;
+    border:1px solid var(--line);
+    position:relative;
+  }
+  .ticket::before{
+    content:"";
+    position:absolute;
+    top:0; left:0; right:0;
+    height:6px;
+    background:repeating-linear-gradient(45deg,var(--accent) 0 10px,#fff 10px 20px);
+  }
+  .ticket-head{
+    padding:28px 32px 20px;
+    border-bottom:1px dashed var(--line);
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:16px;
+  }
+  .brand{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin:0 0 6px;
+  }
+  h1{
+    font-size:26px;
+    font-weight:700;
+    margin:0;
+    line-height:1.25;
+  }
+  .ticket-id{
+    font-family:var(--mono);
+    font-size:11px;
+    color:#8a8578;
+    text-align:right;
+    white-space:nowrap;
+    padding-top:4px;
+  }
+  form{
+    padding:28px 32px 32px;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+  .field{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  label{
+    font-size:12px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:#5b574c;
+  }
+  label .req{ color:var(--danger); margin-left:2px; }
+  input, select, textarea{
+    font-family:var(--sans);
+    font-size:15px;
+    padding:11px 12px;
+    border:1px solid var(--line);
+    border-radius:0;
+    background:var(--paper);
+    color:var(--ink);
+    outline:none;
+    transition:border-color .15s, background .15s;
+  }
+  input:focus, select:focus, textarea:focus{
+    border-color:var(--accent);
+    background:#fff;
+  }
+  textarea{ resize:vertical; min-height:110px; font-family:var(--sans); }
+  .priority-group{
+    display:flex;
+    gap:8px;
+  }
+  .priority-group input{ display:none; }
+  .priority-group label.opt{
+    flex:1;
+    text-align:center;
+    padding:10px 8px;
+    border:1px solid var(--line);
+    background:var(--paper);
+    font-size:13px;
+    font-weight:600;
+    text-transform:none;
+    letter-spacing:0;
+    cursor:pointer;
+    color:#5b574c;
+    transition:all .15s;
+  }
+  .priority-group input:checked + label.opt{
+    border-color:var(--accent);
+    background:var(--accent-light);
+    color:var(--accent);
+  }
+  .priority-group label.opt[data-level="Tinggi"]{}
+  .priority-group input:checked + label.opt[data-level="Tinggi"]{
+    border-color:var(--danger);
+    background:#FBEAEA;
+    color:var(--danger);
+  }
+  button{
+    margin-top:6px;
+    font-family:var(--mono);
+    font-size:13px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    font-weight:700;
+    padding:14px 20px;
+    background:var(--ink);
+    color:#fff;
+    border:none;
+    cursor:pointer;
+    transition:background .15s;
+  }
+  button:hover{ background:var(--accent); }
+  button:disabled{ background:#aaa; cursor:not-allowed; }
+  .status{
+    font-size:13px;
+    text-align:center;
+    padding:10px;
+    border:1px dashed var(--line);
+    display:none;
+  }
+  .status.show{ display:block; }
+  .status.ok{ color:var(--accent); border-color:var(--accent); background:var(--accent-light); }
+  .status.err{ color:var(--danger); border-color:var(--danger); background:#FBEAEA; }
+  .footnote{
+    font-family:var(--mono);
+    font-size:10px;
+    color:#a39e90;
+    text-align:center;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    padding:0 32px 24px;
+  }
+</style>
+</head>
+<body>
+
+<div class="ticket">
+  <div class="ticket-head">
+    <div>
+      <p class="brand">IT support desk</p>
+      <h1>Form pengajuan laporan</h1>
+    </div>
+    <div class="ticket-id" id="ticketId"></div>
+  </div>
+
+  <form id="ticketForm">
+    <div class="field">
+      <label for="nama">Nama<span class="req">*</span></label>
+      <input type="text" id="nama" name="nama" placeholder="Nama lengkap" required>
+    </div>
+
+    <div class="field">
+      <label for="noTelp">No. telepon / WhatsApp<span class="req">*</span></label>
+      <input type="tel" id="noTelp" name="noTelp" placeholder="cth. 0812xxxxxxxx" required>
+    </div>
+
+    <div class="field">
+      <label for="departemen">Departemen<span class="req">*</span></label>
+      <input type="text" id="departemen" name="departemen" placeholder="cth. Finance, HR, Operasional" required>
+    </div>
+
+    <div class="field">
+      <label for="jenisMasalah">Jenis masalah<span class="req">*</span></label>
+      <select id="jenisMasalah" name="jenisMasalah" required>
+        <option value="" disabled selected>Pilih jenis masalah</option>
+        <option value="Hardware">Hardware (komputer, printer, perangkat)</option>
+        <option value="Software">Software / aplikasi</option>
+        <option value="Jaringan">Jaringan / internet</option>
+        <option value="Akun & Akses">Akun & akses (login, email, password)</option>
+        <option value="Lainnya">Lainnya</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="deskripsi">Deskripsi masalah<span class="req">*</span></label>
+      <textarea id="deskripsi" name="deskripsi" placeholder="Jelaskan masalah yang dialami secara detail..." required></textarea>
+    </div>
+
+    <div class="field">
+      <label>Prioritas<span class="req">*</span></label>
+      <div class="priority-group">
+        <input type="radio" id="p-rendah" name="prioritas" value="Rendah" checked>
+        <label class="opt" for="p-rendah" data-level="Rendah">Rendah</label>
+
+        <input type="radio" id="p-sedang" name="prioritas" value="Sedang">
+        <label class="opt" for="p-sedang" data-level="Sedang">Sedang</label>
+
+        <input type="radio" id="p-tinggi" name="prioritas" value="Tinggi">
+        <label class="opt" for="p-tinggi" data-level="Tinggi">Tinggi</label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="foto">Lampiran foto (opsional)</label>
+      <input type="file" id="foto" name="foto" accept="image/*">
+    </div>
+
+    <button type="submit" id="submitBtn">Kirim laporan</button>
+    <div class="status" id="statusBox"></div>
+  </form>
+  <p class="footnote">Laporan tercatat otomatis ke sistem tiket<br><a href="status.html" style="color:var(--accent);">Sudah lapor? Cek status tiket di sini</a></p>
+</div>
+
+<script>
+  // ====== KONFIGURASI ======
+  // Ganti URL ini dengan URL Web App dari Google Apps Script kamu (lihat panduan setup)
+  const SCRIPT_URL = https://script.google.com/macros/s/AKfycbw-ztbZwqf10UEG7MrlTyzek91MLcZHUh5g7HcpPNPJwvRFSe_SqCWe909FVC1Fnm0I/exec;
+  // ==========================
+
+  function generateTicketId(){
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth()+1).padStart(2,'0');
+    const d = String(now.getDate()).padStart(2,'0');
+    const rand = String(Math.floor(Math.random()*900)+100);
+    return `TCK-${y}${m}${d}-${rand}`;
+  }
+
+  let currentTicketId = generateTicketId();
+  document.getElementById('ticketId').textContent = currentTicketId;
+
+  const form = document.getElementById('ticketForm');
+  const statusBox = document.getElementById('statusBox');
+  const submitBtn = document.getElementById('submitBtn');
+
+  form.addEventListener('submit', async function(e){
+    e.preventDefault();
+
+    if (SCRIPT_URL.includes("GANTI_DENGAN_URL")) {
+      statusBox.textContent = "URL Apps Script belum dikonfigurasi. Lihat panduan setup.";
+      statusBox.className = "status show err";
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Mengirim...";
+    statusBox.className = "status";
+
+    const fotoFile = form.foto.files[0];
+    let fotoBase64 = "";
+    let fotoNama = "";
+    let fotoTipe = "";
+
+    if (fotoFile) {
+      fotoNama = fotoFile.name;
+      fotoTipe = fotoFile.type;
+      fotoBase64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(fotoFile);
+      });
+    }
+
+    const data = {
+      ticketId: currentTicketId,
+      timestamp: new Date().toLocaleString('id-ID'),
+      nama: form.nama.value,
+      noTelp: form.noTelp.value,
+      departemen: form.departemen.value,
+      jenisMasalah: form.jenisMasalah.value,
+      deskripsi: form.deskripsi.value,
+      prioritas: form.prioritas.value,
+      status: "Open",
+      fotoNama: fotoNama,
+      fotoTipe: fotoTipe,
+      fotoBase64: fotoBase64
+    };
+
+    try {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify(data)
+      });
+
+      statusBox.textContent = "Laporan berhasil dikirim. ID Tiket Anda: " + currentTicketId + " — simpan untuk cek status nanti.";
+      statusBox.className = "status show ok";
+      form.reset();
+      currentTicketId = generateTicketId();
+      document.getElementById('ticketId').textContent = currentTicketId;
+
+    } catch (err) {
+      statusBox.textContent = "Gagal mengirim laporan. Periksa koneksi internet dan coba lagi.";
+      statusBox.className = "status show err";
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Kirim laporan";
+    }
+  });
+</script>
+
+</body>
+</html>

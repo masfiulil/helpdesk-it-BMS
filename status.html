@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT Support — Cek Status Tiket</title>
+<style>
+  :root{
+    --ink:#0F2A24;
+    --paper:#F4F1EA;
+    --line:#D9D4C8;
+    --accent:#0F6E56;
+    --accent-light:#E1F5EE;
+    --danger:#C0392B;
+    --warn:#B07A1E;
+    --warn-light:#FAEEDA;
+    --mono:'IBM Plex Mono','Courier New',monospace;
+    --sans:'Inter','Helvetica Neue',Arial,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:var(--sans);
+    background:var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px 16px;
+  }
+  .ticket{
+    width:100%;
+    max-width:560px;
+    background:#fff;
+    border:1px solid var(--line);
+    position:relative;
+  }
+  .ticket::before{
+    content:"";
+    position:absolute;
+    top:0; left:0; right:0;
+    height:6px;
+    background:repeating-linear-gradient(45deg,var(--accent) 0 10px,#fff 10px 20px);
+  }
+  .ticket-head{
+    padding:28px 32px 20px;
+    border-bottom:1px dashed var(--line);
+  }
+  .brand{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin:0 0 6px;
+  }
+  h1{
+    font-size:26px;
+    font-weight:700;
+    margin:0;
+    line-height:1.25;
+  }
+  .search-area{
+    padding:28px 32px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+  .search-row{
+    display:flex;
+    gap:8px;
+  }
+  label{
+    font-size:12px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:#5b574c;
+  }
+  input{
+    flex:1;
+    font-family:var(--mono);
+    font-size:15px;
+    padding:11px 12px;
+    border:1px solid var(--line);
+    background:var(--paper);
+    color:var(--ink);
+    outline:none;
+    text-transform:uppercase;
+  }
+  input:focus{ border-color:var(--accent); background:#fff; }
+  button{
+    font-family:var(--mono);
+    font-size:13px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    font-weight:700;
+    padding:0 22px;
+    background:var(--ink);
+    color:#fff;
+    border:none;
+    cursor:pointer;
+    transition:background .15s;
+  }
+  button:hover{ background:var(--accent); }
+  button:disabled{ background:#aaa; cursor:not-allowed; }
+
+  .result{
+    margin:0 32px 32px;
+    border:1px dashed var(--line);
+    padding:20px;
+    display:none;
+  }
+  .result.show{ display:block; }
+  .result.err{ border-color:var(--danger); background:#FBEAEA; color:var(--danger); text-align:center; font-size:14px; }
+
+  .status-badge{
+    display:inline-block;
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    font-weight:700;
+    padding:5px 12px;
+    margin-bottom:14px;
+  }
+  .status-badge.open{ background:var(--warn-light); color:var(--warn); border:1px solid var(--warn); }
+  .status-badge.diproses{ background:var(--accent-light); color:var(--accent); border:1px solid var(--accent); }
+  .status-badge.closed{ background:#EFEFEF; color:#666; border:1px solid #999; }
+
+  .detail-row{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    padding:8px 0;
+    border-bottom:1px solid var(--line);
+    font-size:14px;
+  }
+  .detail-row:last-child{ border-bottom:none; }
+  .detail-row .lbl{ color:#8a8578; flex-shrink:0; }
+  .detail-row .val{ text-align:right; word-break:break-word; }
+  .detail-row.full{ flex-direction:column; align-items:flex-start; gap:4px; }
+  .detail-row.full .val{ text-align:left; }
+
+  .footnote{
+    font-family:var(--mono);
+    font-size:10px;
+    color:#a39e90;
+    text-align:center;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    padding:0 32px 24px;
+  }
+</style>
+</head>
+<body>
+
+<div class="ticket">
+  <div class="ticket-head">
+    <p class="brand">IT support desk</p>
+    <h1>Cek status tiket</h1>
+  </div>
+
+  <div class="search-area">
+    <div>
+      <label for="ticketIdInput">ID Tiket</label>
+    </div>
+    <div class="search-row">
+      <input type="text" id="ticketIdInput" placeholder="cth. TCK-20260611-123">
+      <button id="checkBtn">Cek</button>
+    </div>
+  </div>
+
+  <div class="result" id="result"></div>
+  <p class="footnote">Status diperbarui oleh tim IT support<br><a href="index.html" style="color:var(--accent);">Buat laporan baru</a></p>
+</div>
+
+<script>
+  // ====== KONFIGURASI ======
+  // Gunakan URL Web App Apps Script yang sama dengan form pelaporan
+  const SCRIPT_URL = https://script.google.com/macros/s/AKfycbw-ztbZwqf10UEG7MrlTyzek91MLcZHUh5g7HcpPNPJwvRFSe_SqCWe909FVC1Fnm0I/exec;
+  // ==========================
+
+  const input = document.getElementById('ticketIdInput');
+  const btn = document.getElementById('checkBtn');
+  const result = document.getElementById('result');
+
+  function statusClass(status){
+    const s = (status || '').toLowerCase();
+    if (s.includes('close')) return 'closed';
+    if (s.includes('proses')) return 'diproses';
+    return 'open';
+  }
+
+  async function checkStatus(){
+    const id = input.value.trim().toUpperCase();
+    result.className = 'result';
+
+    if (!id) {
+      result.textContent = "Masukkan ID tiket terlebih dahulu.";
+      result.className = 'result show err';
+      return;
+    }
+
+    if (SCRIPT_URL.includes("GANTI_DENGAN_URL")) {
+      result.textContent = "URL Apps Script belum dikonfigurasi. Lihat panduan setup.";
+      result.className = 'result show err';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "...";
+
+    try {
+      const res = await fetch(`${SCRIPT_URL}?ticketId=${encodeURIComponent(id)}`);
+      const data = await res.json();
+
+      if (!data.found) {
+        result.textContent = "ID tiket tidak ditemukan. Periksa kembali penulisan ID.";
+        result.className = 'result show err';
+      } else {
+        const sCls = statusClass(data.status);
+        const sLabel = sCls === 'closed' ? 'Closed' : (sCls === 'diproses' ? 'Diproses' : 'Open');
+
+        result.innerHTML = `
+          <span class="status-badge ${sCls}">${sLabel}</span>
+          <div class="detail-row"><span class="lbl">ID Tiket</span><span class="val">${data.ticketId || '-'}</span></div>
+          <div class="detail-row"><span class="lbl">Tanggal lapor</span><span class="val">${data.timestamp || '-'}</span></div>
+          <div class="detail-row"><span class="lbl">Pelapor</span><span class="val">${data.nama || '-'}</span></div>
+          <div class="detail-row"><span class="lbl">Departemen</span><span class="val">${data.departemen || '-'}</span></div>
+          <div class="detail-row"><span class="lbl">Jenis masalah</span><span class="val">${data.jenisMasalah || '-'}</span></div>
+          <div class="detail-row"><span class="lbl">Prioritas</span><span class="val">${data.prioritas || '-'}</span></div>
+          <div class="detail-row full"><span class="lbl">Deskripsi</span><span class="val">${data.deskripsi || '-'}</span></div>
+          <div class="detail-row full"><span class="lbl">Catatan tim IT</span><span class="val">${data.catatan || '-'}</span></div>
+        `;
+        result.className = 'result show';
+      }
+    } catch (err) {
+      result.textContent = "Gagal mengambil data. Periksa koneksi internet dan coba lagi.";
+      result.className = 'result show err';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Cek";
+    }
+  }
+
+  btn.addEventListener('click', checkStatus);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') checkStatus(); });
+</script>
+
+</body>
+</html>
