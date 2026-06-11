@@ -179,7 +179,7 @@
 <script>
   // ====== KONFIGURASI ======
   // Gunakan URL Web App Apps Script yang sama dengan form pelaporan
-  const SCRIPT_URL = https://script.google.com/macros/s/AKfycbw-ztbZwqf10UEG7MrlTyzek91MLcZHUh5g7HcpPNPJwvRFSe_SqCWe909FVC1Fnm0I/exec;
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw-ztbZwqf10UEG7MrlTyzek91MLcZHUh5g7HcpPNPJwvRFSe_SqCWe909FVC1Fnm0I/exec";
   // ==========================
 
   const input = document.getElementById('ticketIdInput');
@@ -203,7 +203,7 @@
       return;
     }
 
-    if (SCRIPT_URL.includes(https://script.google.com/macros/s/AKfycbw-ztbZwqf10UEG7MrlTyzek91MLcZHUh5g7HcpPNPJwvRFSe_SqCWe909FVC1Fnm0I/exec)) {
+    if (SCRIPT_URL.includes("GANTI_DENGAN_URL")) {
       result.textContent = "URL Apps Script belum dikonfigurasi. Lihat panduan setup.";
       result.className = 'result show err';
       return;
